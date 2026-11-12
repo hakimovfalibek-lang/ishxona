@@ -1,0 +1,34 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.test
+*.log
+
+.backups/
+
+# Environment files
+.env.*
+!.env.example
+
+# Temporary backups
+*.backup
+*.bak
+*.diag-backup
+
+# Deployment and test artifacts
+.vercel/
+coverage/
+*.tsbuildinfo
+
+# Local development and patch utilities
+/apply-lamberti-auth-fix.ps1
+/fix-test.js
+/inspect.js
+/lamberti.js
+/link-production.js
+/safe-analytics-patch.mjs
+/skip-tests.js
+
+# Timestamped backup files
+*.backup-*

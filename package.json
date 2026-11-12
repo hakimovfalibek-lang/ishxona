@@ -1,0 +1,51 @@
+{
+  "name": "lamberti-os-backend",
+  "version": "2.1.0",
+  "description": "LAMBERTI OS — Erkaklar kiyimi tikuvchilik ustaxonasi boshqaruv tizimi (Backend + Frontend SDK)",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.18.0"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && tsc",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/src/server.js",
+    "bootstrap:admin": "tsx src/cli/bootstrap-admin.ts",
+    "db:validate": "prisma validate",
+    "db:format": "prisma format",
+    "db:generate": "prisma generate",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/attendance-rules.test.ts tests/attendance.service.test.ts tests/seed-safety.test.ts tests/api.auth-rbac.test.ts tests/api.attendance-employee.test.ts",
+    "test:integration": "vitest run tests/attendance.postgres.int.test.ts",
+    "test:watch": "vitest"
+  },
+  "overrides": {
+    "deepmerge-ts": "^8.0.0"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/cors": "^10.0.2",
+    "@fastify/helmet": "^13.0.1",
+    "@fastify/rate-limit": "^10.2.1",
+    "@prisma/client": "^6.19.3",
+    "argon2": "^0.41.1",
+    "dotenv": "^16.4.7",
+    "fastify": "^5.2.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "prisma": "^6.19.3",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.12"
+  }
+}
