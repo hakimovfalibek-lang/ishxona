@@ -26,6 +26,7 @@ const testEnv: AppEnv = {
 function createInMemoryAuthPrisma(passwordHash: string) {
   const users = new Map<string, any>();
   const sessions = new Map<string, any>();
+  const auditLogs: any[] = [];
 
   const supervisorUser = {
     id: '10000000-0000-4000-8000-000000000002',
@@ -89,8 +90,12 @@ function createInMemoryAuthPrisma(passwordHash: string) {
         return { count: 1 };
       },
     },
+    __auditLogs: auditLogs,
     auditLog: {
-      create: async ({ data }: any) => data,
+      create: async ({ data }: any) => {
+        auditLogs.push(data);
+        return data;
+      },
     },
   };
 
@@ -150,6 +155,10 @@ describe('LAMBERTI OS — Auth, Sessions & CSRF Tests', () => {
 
     expect(refreshRes.statusCode).toBe(200);
     expect(refreshRes.json().csrfToken).toBeDefined();
+
+    const auditActions = fakePrisma.__auditLogs.map((entry: any) => entry.action);
+    expect(auditActions).toContain('AUTH_SESSION_ROTATED');
+    expect(auditActions).not.toContain('AUTH_LOGOUT');
   });
   it('parallel refresh requests with the same session allow only one rotation', async () => {
     const loginRes = await app.inject({
@@ -292,6 +301,10 @@ describe('LAMBERTI OS — Auth, Sessions & CSRF Tests', () => {
 
     expect(logoutRes.statusCode).toBe(200);
     expect(logoutRes.json().messageUz).toBe('Tizimdan muvaffaqiyatli chiqildi');
+
+    const auditActions = fakePrisma.__auditLogs.map((entry: any) => entry.action);
+    expect(auditActions).toContain('AUTH_LOGOUT');
+    expect(auditActions).not.toContain('AUTH_SESSION_ROTATED');
 
     const meRes = await app.inject({
       method: 'GET',

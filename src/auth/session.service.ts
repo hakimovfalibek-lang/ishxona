@@ -225,13 +225,17 @@ export class AuthSessionService {
         );
       }
 
+      const isSessionRotation = reason === 'SESSION_ROTATED';
+
       await tx.auditLog.create({
         data: {
           actorUserId,
           entityType: 'UserSession',
           entityId: sessionId,
-          action: 'AUTH_LOGOUT',
-          reason: 'Foydalanuvchi tizimdan chiqdi',
+          action: isSessionRotation ? 'AUTH_SESSION_ROTATED' : 'AUTH_LOGOUT',
+          reason: isSessionRotation
+            ? 'Sessiya yangilandi'
+            : 'Foydalanuvchi tizimdan chiqdi',
         },
       });
     });
