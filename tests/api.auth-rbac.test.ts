@@ -160,6 +160,33 @@ describe('LAMBERTI OS — Auth, Sessions & CSRF Tests', () => {
     expect(auditActions).toContain('AUTH_SESSION_ROTATED');
     expect(auditActions).not.toContain('AUTH_LOGOUT');
   });
+  it('locks an account after the configured failed login limit', async () => {
+    for (let attempt = 1; attempt <= testEnv.MAX_FAILED_LOGIN_ATTEMPTS; attempt++) {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/login',
+        remoteAddress: '192.0.2.10',
+        payload: {
+          username: 'administrator',
+          password: 'WrongPassword!23',
+        },
+      });
+
+      expect(response.statusCode).toBe(401);
+    }
+
+    const lockedResponse = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/login',
+      remoteAddress: '198.51.100.20',
+      payload: {
+        username: 'administrator',
+        password: 'CorrectHorseBatteryStaple!23',
+      },
+    });
+
+    expect(lockedResponse.statusCode).toBe(423);
+  });
   it('parallel refresh requests with the same session allow only one rotation', async () => {
     const loginRes = await app.inject({
       method: 'POST',
